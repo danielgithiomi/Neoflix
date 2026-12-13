@@ -53,9 +53,7 @@ function App() {
                             element={<Home />}
                             errorElement={<ErrorComponent />}
                         />
-                        <Route element={<RequireAuth returnTo="/favourites" />}>
-                            <Route path="favourites" element={<Favourites />} />
-                        </Route>
+                        <Route path="favourites" element={<Favourites />} />
                         <Route
                             path="profile"
                             element={<Profile user={currentUser} />}
