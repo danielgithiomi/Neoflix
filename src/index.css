@@ -215,17 +215,38 @@
         & .auth-field-hint {
             @apply mt-1 px-1 text-gray-400 text-xs;
         }
+    }
 
-        & .password-checklist {
-            @apply gap-x-3 gap-y-1 grid grid-cols-2 mt-2 px-1 text-gray-400 text-xs;
+    /* The password rules, in a card that is red until every rule is met and green after */
+    .password-checklist {
+        @apply bg-red-950/30 mt-2 px-4 py-3 border border-red-800/70 rounded-xl transition-colors;
 
-            & li {
-                @apply flex items-center gap-1.5;
+        & .password-checklist-title {
+            @apply mb-2 font-medium text-red-200 text-xs;
+        }
+
+        & ul {
+            @apply gap-x-4 gap-y-1.5 grid grid-cols-1 sm:grid-cols-2;
+        }
+
+        &.password-checklist-met {
+            @apply bg-green-950/30 border-green-700/70;
+
+            & .password-checklist-title {
+                @apply text-green-200;
             }
+        }
+    }
 
-            & .password-rule-met {
-                @apply text-green-400;
-            }
+    .password-rule {
+        @apply flex flex-row items-center gap-2 text-red-400 text-xs leading-tight transition-colors;
+
+        & .password-rule-icon {
+            @apply inline-block size-3 shrink-0;
+        }
+
+        &.password-rule-met {
+            @apply text-green-400;
         }
     }
 
