@@ -215,6 +215,18 @@
         & .auth-field-hint {
             @apply mt-1 px-1 text-gray-400 text-xs;
         }
+
+        & .password-checklist {
+            @apply gap-x-3 gap-y-1 grid grid-cols-2 mt-2 px-1 text-gray-400 text-xs;
+
+            & li {
+                @apply flex items-center gap-1.5;
+            }
+
+            & .password-rule-met {
+                @apply text-green-400;
+            }
+        }
     }
 
     .auth-status {
