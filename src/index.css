@@ -262,6 +262,20 @@
         @apply bg-red-600 hover:bg-red-700 disabled:opacity-60 mt-2 py-3 rounded-xl w-full font-bold text-white transition-colors cursor-pointer disabled:cursor-not-allowed;
     }
 
+    /* Outlined red, filling solid on hover: reads as an action without competing with "Save changes" */
+    .logout-button {
+        @apply inline-flex items-center gap-2 bg-red-600/10 hover:bg-red-600 disabled:opacity-60 px-5 py-2.5 border border-red-600 rounded-xl font-semibold text-red-500 hover:text-white text-sm transition-colors cursor-pointer disabled:cursor-not-allowed;
+    }
+
+    /* The header copy sits beside the avatar, so it is a little tighter and drops its text on phones */
+    .logout-button-compact {
+        @apply px-3 md:px-4 py-2;
+
+        & span {
+            @apply hidden sm:inline;
+        }
+    }
+
     .trending {
         @apply mt-20;
 
