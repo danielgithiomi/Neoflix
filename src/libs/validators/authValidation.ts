@@ -23,10 +23,50 @@ export interface SignUpValues {
 
 export type FieldErrors<T> = Partial<Record<keyof T, string>>;
 
-// Appwrite accepts passwords of 8–256 characters and names of up to 128 characters
+// Appwrite accepts names of up to 128 characters
 const NAME_MAX_LENGTH: number = 128;
-const PASSWORD_MIN_LENGTH: number = 8;
-const PASSWORD_MAX_LENGTH: number = 256;
+
+// These mirror the password policy set in the Appwrite console (Auth > Security). If the console asks for
+// more than the form does, Appwrite rejects the sign-up after the form has already said the password is fine
+export const PASSWORD_MIN_LENGTH: number = 12;
+export const PASSWORD_MAX_LENGTH: number = 256;
+
+export interface PasswordRule {
+    id: string;
+    // Shown in the checklist under the field, e.g. "An uppercase letter"
+    label: string;
+    // Completes "Your password needs …" in the field's error
+    requirement: string;
+    test: (password: string) => boolean;
+}
+
+export const PASSWORD_RULES: PasswordRule[] = [
+    {
+        id: "length",
+        label: `At least ${PASSWORD_MIN_LENGTH} characters`,
+        requirement: `at least ${PASSWORD_MIN_LENGTH} characters`,
+        test: (password) => password.length >= PASSWORD_MIN_LENGTH,
+    },
+    { id: "uppercase", label: "An uppercase letter", requirement: "an uppercase letter", test: (password) => /[A-Z]/.test(password) },
+    { id: "lowercase", label: "A lowercase letter", requirement: "a lowercase letter", test: (password) => /[a-z]/.test(password) },
+    { id: "number", label: "A number", requirement: "a number", test: (password) => /[0-9]/.test(password) },
+    { id: "symbol", label: "A symbol, like ! or #", requirement: "a symbol", test: (password) => /[^A-Za-z0-9\s]/.test(password) },
+];
+
+// "a, b and c"
+const joinWithAnd = (items: string[]): string =>
+    items.length <= 1 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+
+/**
+ * Checks a new password against the project's password policy
+ * @returns An error naming every rule the password still misses, or undefined when it meets them all
+ */
+export const validateNewPassword = (password: string): string | undefined => {
+    if (password.length > PASSWORD_MAX_LENGTH) return `Use ${PASSWORD_MAX_LENGTH} characters or fewer`;
+
+    const missing: string[] = PASSWORD_RULES.filter((rule) => !rule.test(password)).map((rule) => rule.requirement);
+    if (missing.length) return `Your password needs ${joinWithAnd(missing)}`;
+};
 
 const EMAIL_PATTERN: RegExp = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const USERNAME_PATTERN: RegExp = /^[a-zA-Z0-9_]{3,20}$/;
@@ -62,9 +102,8 @@ export const validateSignUp = (values: SignUpValues): FieldErrors<SignUpValues> 
     const emailError = validateEmail(values.email);
     if (emailError) errors.email = emailError;
 
-    if (!values.password) errors.password = "Create a password";
-    else if (values.password.length < PASSWORD_MIN_LENGTH) errors.password = `Use at least ${PASSWORD_MIN_LENGTH} characters`;
-    else if (values.password.length > PASSWORD_MAX_LENGTH) errors.password = `Use ${PASSWORD_MAX_LENGTH} characters or fewer`;
+    const passwordError = values.password ? validateNewPassword(values.password) : "Create a password";
+    if (passwordError) errors.password = passwordError;
 
     if (!values.confirmPassword) errors.confirmPassword = "Confirm your password";
     else if (values.confirmPassword !== values.password) errors.confirmPassword = "Passwords don't match";
@@ -91,8 +130,8 @@ export const validateProfile = (values: ProfileValues): FieldErrors<ProfileValue
     if (emailError) errors.email = emailError;
 
     // An empty password keeps the current one, so it's only checked when a new one is typed
-    if (values.password && values.password.length < PASSWORD_MIN_LENGTH) errors.password = `Use at least ${PASSWORD_MIN_LENGTH} characters`;
-    else if (values.password.length > PASSWORD_MAX_LENGTH) errors.password = `Use ${PASSWORD_MAX_LENGTH} characters or fewer`;
+    const passwordError = values.password ? validateNewPassword(values.password) : undefined;
+    if (passwordError) errors.password = passwordError;
 
     return errors;
 };

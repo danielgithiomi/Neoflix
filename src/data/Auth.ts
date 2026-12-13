@@ -5,6 +5,8 @@ export type TAuthFieldProps = {
     label: string;
     value: string;
     error?: string;
+    // Extra guidance shown under the field, such as the password rules
+    hint?: ReactNode;
     showLabel?: boolean;
     placeholder?: string;
     autoComplete?: string;
