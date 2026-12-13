@@ -1,9 +1,10 @@
 import {FormEvent, useState} from "react";
+import {useAuth} from "@/contexts/AuthContext.tsx";
 import AuthField from "@components/AuthField.tsx";
 import AuthLayout from "@components/AuthLayout.tsx";
-import {useAuth} from "@/contexts/AuthContext.tsx";
+import PasswordChecklist from "@components/PasswordChecklist.tsx";
 import {NavLink, useNavigate} from "react-router-dom";
-import {getAuthErrorMessage} from "@libs/utils/authErrors.ts";
+import {AuthErrorField, getAuthErrorMessage, getAuthFieldError} from "@libs/utils/authErrors.ts";
 import {FieldErrors, SignUpValues, validateSignUp} from "@libs/validators/authValidation.ts";
 
 const INITIAL_VALUES: SignUpValues = {
@@ -13,6 +14,13 @@ const INITIAL_VALUES: SignUpValues = {
     email: "",
     password: "",
     confirmPassword: "",
+};
+
+// Appwrite takes one name, built from both name fields, so a problem with it belongs under the last one
+const FIELD_FOR_AUTH_ERROR: Record<AuthErrorField, keyof SignUpValues> = {
+    name: "lastName",
+    email: "email",
+    password: "password",
 };
 
 const SignUp = () => {
@@ -49,9 +57,20 @@ const SignUp = () => {
             await signUp(values);
             navigate("/", { replace: true });
         } catch (error: unknown) {
-            console.error("Error from sign up:", error)
-            setSubmitError(getAuthErrorMessage(error));
             setIsSubmitting(false);
+
+            // An error about one value goes under its field, so the user can see what to change
+            const fieldError = getAuthFieldError(error);
+
+            if (fieldError) {
+                const field: keyof SignUpValues = FIELD_FOR_AUTH_ERROR[fieldError.field];
+                setErrors({[field]: fieldError.message});
+                document.getElementById(field)?.focus();
+                return;
+            }
+
+            console.error("Sign up failed:", error);
+            setSubmitError(getAuthErrorMessage(error));
         }
     };
 
@@ -76,7 +95,8 @@ const SignUp = () => {
                 <AuthField id="email" label="Email" type="email" autoComplete="email"
                            value={values.email} onChange={updateField("email")} error={errors.email} />
                 <AuthField id="password" label="Password" type="password" autoComplete="new-password"
-                           value={values.password} onChange={updateField("password")} error={errors.password} />
+                           value={values.password} onChange={updateField("password")} error={errors.password}
+                           hint={<PasswordChecklist password={values.password}/>}/>
                 <AuthField id="confirmPassword" label="Confirm password" type="password" autoComplete="new-password"
                            value={values.confirmPassword} onChange={updateField("confirmPassword")} error={errors.confirmPassword} />
 

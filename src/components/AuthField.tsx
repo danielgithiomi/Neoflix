@@ -1,6 +1,6 @@
-import { useRef, useState } from "react";
-import { TAuthFieldProps } from "../data/Auth.ts";
-import { FaEye, FaEyeSlash, FaTimes } from "react-icons/fa";
+import {useRef, useState} from "react";
+import {TAuthFieldProps} from "../data/Auth.ts";
+import {FaEye, FaEyeSlash, FaTimes} from "react-icons/fa";
 
 // By default the label doubles as the placeholder, and stays available to screen readers.
 // showLabel puts it above the field instead, for forms that open already filled in.
@@ -9,6 +9,7 @@ const AuthField = ({
     id,
     label,
     error,
+                       hint,
     value,
     onChange,
     placeholder,
@@ -17,6 +18,8 @@ const AuthField = ({
     showLabel = false,
 }: TAuthFieldProps) => {
     const errorId: string = `${id}-error`;
+    const hintId: string = `${id}-hint`;
+    const describedBy: string | undefined = [error && errorId, hint && hintId].filter(Boolean).join(" ") || undefined;
     const isPassword: boolean = type === "password";
     const inputRef = useRef<HTMLInputElement>(null);
     const [showPassword, setShowPassword] = useState<boolean>(false);
@@ -42,7 +45,7 @@ const AuthField = ({
                     placeholder={placeholder ?? (showLabel ? undefined : label)}
                     autoComplete={autoComplete}
                     aria-invalid={Boolean(error)}
-                    aria-describedby={error ? errorId : undefined}
+                    aria-describedby={describedBy}
                     type={isPassword && showPassword ? "text" : type}
                     onChange={(event) => onChange(event.target.value)}
                 />
@@ -82,6 +85,8 @@ const AuthField = ({
                     {error}
                 </p>
             )}
+
+            {hint && <div id={hintId}>{hint}</div>}
         </div>
     );
 };

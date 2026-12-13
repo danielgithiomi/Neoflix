@@ -1,16 +1,17 @@
 import User from "../data/User.ts";
-import { SEX } from "../data/Sex.ts";
+import {SEX} from "../data/Sex.ts";
 import Movie from "../data/Movie.ts";
 import Image from "@components/Image.tsx";
-import { NavLink } from "react-router-dom";
-import { FormEvent, useState } from "react";
+import {NavLink} from "react-router-dom";
+import {FormEvent, useState} from "react";
 import AuthField from "@components/AuthField.tsx";
+import PasswordChecklist from "@components/PasswordChecklist.tsx";
 import PosterWall from "@components/PosterWall.tsx";
 import ProfilePictureDialog from "@components/ProfilePictureDialog.tsx";
-import { FaCamera, FaFilm, FaHeart, FaPen, FaStar } from "react-icons/fa";
-import { useMovieContext } from "../contexts/FavouriteContext.tsx";
-import { FieldErrors, ProfileValues, validateProfile } from "@libs/validators/authValidation.ts";
-import { buildUsername, getAverageRating, getTopGenres, USERNAME_PART_LENGTH } from "@libs/utils";
+import {FaCamera, FaFilm, FaHeart, FaPen, FaStar} from "react-icons/fa";
+import {useMovieContext} from "../contexts/FavouriteContext.tsx";
+import {FieldErrors, ProfileValues, validateProfile} from "@libs/validators/authValidation.ts";
+import {buildUsername, getAverageRating, getTopGenres, USERNAME_PART_LENGTH} from "@libs/utils";
 
 interface ProfileProps {
     user: User;
@@ -161,7 +162,10 @@ const Profile = ({ user }: ProfileProps) => {
                                        value={values.email} onChange={updateField("email")} error={errors.email} />
                             <AuthField showLabel id="password" label="New password" type="password" autoComplete="new-password"
                                        placeholder="Leave blank to keep it"
-                                       value={values.password} onChange={updateField("password")} error={errors.password} />
+                                       value={values.password} onChange={updateField("password")}
+                                       error={errors.password}
+                                       hint={values.password ?
+                                           <PasswordChecklist password={values.password}/> : undefined}/>
                         </div>
 
                         {status && <p className="mt-6 auth-status" role="status">{status}</p>}

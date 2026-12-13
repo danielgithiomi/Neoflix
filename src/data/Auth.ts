@@ -1,10 +1,12 @@
-import { ReactNode } from "react";
+import {ReactNode} from "react";
 
 export type TAuthFieldProps = {
     id: string;
     label: string;
     value: string;
     error?: string;
+    // Extra guidance shown under the field, such as the password rules
+    hint?: ReactNode;
     showLabel?: boolean;
     placeholder?: string;
     autoComplete?: string;

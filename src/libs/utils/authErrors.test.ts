@@ -1,6 +1,6 @@
-import { AppwriteException } from "appwrite";
-import { describe, expect, it } from "vitest";
-import { AUTH_FALLBACK_ERROR, AUTH_NETWORK_ERROR, getAuthErrorMessage } from "./authErrors";
+import {AppwriteException} from "appwrite";
+import {describe, expect, it} from "vitest";
+import {AUTH_FALLBACK_ERROR, AUTH_NETWORK_ERROR, getAuthErrorMessage, getAuthFieldError} from "./authErrors";
 
 const appwriteError = (type: string, code: number = 400): AppwriteException =>
 	new AppwriteException("Appwrite's developer-facing wording", code, type);
@@ -39,4 +39,44 @@ describe("getAuthErrorMessage", () => {
 		expect(getAuthErrorMessage("boom")).toBe(AUTH_FALLBACK_ERROR);
 		expect(getAuthErrorMessage(undefined)).toBe(AUTH_FALLBACK_ERROR);
 	});
+});
+
+describe("getAuthFieldError", () => {
+    const invalidParam = (message: string): AppwriteException =>
+        new AppwriteException(message, 400, "general_argument_invalid");
+
+    it("puts Appwrite's password policy under the password field", () => {
+        const error = invalidParam(
+            "Invalid `password` param: Password must be between 12 and 256 characters long, include an uppercase letter, include a lowercase letter, include a number, include a symbol."
+        );
+
+        expect(getAuthFieldError(error)).toEqual({
+            field: "password",
+            message: "Password must be between 12 and 256 characters long, include an uppercase letter, include a lowercase letter, include a number, include a symbol.",
+        });
+    });
+
+    it("puts an invalid email or name under its field", () => {
+        expect(getAuthFieldError(invalidParam("Invalid `email` param: Value must be a valid email address"))?.field).toBe("email");
+        expect(getAuthFieldError(invalidParam("Invalid `name` param: Value must be a valid string"))?.field).toBe("name");
+    });
+
+    it("points an already registered email at the email field", () => {
+        expect(getAuthFieldError(appwriteError("user_already_exists", 409))).toEqual({
+            field: "email",
+            message: getAuthErrorMessage(appwriteError("user_already_exists", 409)),
+        });
+    });
+
+    it("puts password policy errors under the password field", () => {
+        expect(getAuthFieldError(appwriteError("password_personal_data"))?.field).toBe("password");
+        expect(getAuthFieldError(appwriteError("password_recently_used"))?.field).toBe("password");
+    });
+
+    it("leaves errors that aren't about one field to the form", () => {
+        expect(getAuthFieldError(appwriteError("user_invalid_credentials", 401))).toBeNull();
+        expect(getAuthFieldError(invalidParam("Invalid `userId` param: Parameter must contain at most 36 chars"))).toBeNull();
+        expect(getAuthFieldError(appwriteError("general_argument_invalid"))).toBeNull();
+        expect(getAuthFieldError(new TypeError("Failed to fetch"))).toBeNull();
+    });
 });
