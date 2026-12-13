@@ -1,10 +1,10 @@
-import { FormEvent, useState } from "react";
-import { useAuth } from "@/contexts/AuthContext.tsx";
+import {FormEvent, useState} from "react";
 import AuthField from "@components/AuthField.tsx";
 import AuthLayout from "@components/AuthLayout.tsx";
-import { NavLink, useNavigate } from "react-router-dom";
-import { getAuthErrorMessage } from "@libs/utils/authErrors.ts";
-import { FieldErrors, SignUpValues, validateSignUp } from "@libs/validators/authValidation.ts";
+import {useAuth} from "@/contexts/AuthContext.tsx";
+import {NavLink, useNavigate} from "react-router-dom";
+import {getAuthErrorMessage} from "@libs/utils/authErrors.ts";
+import {FieldErrors, SignUpValues, validateSignUp} from "@libs/validators/authValidation.ts";
 
 const INITIAL_VALUES: SignUpValues = {
     firstName: "",
@@ -49,6 +49,7 @@ const SignUp = () => {
             await signUp(values);
             navigate("/", { replace: true });
         } catch (error: unknown) {
+            console.error("Error from sign up:", error)
             setSubmitError(getAuthErrorMessage(error));
             setIsSubmitting(false);
         }
