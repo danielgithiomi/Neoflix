@@ -5,12 +5,12 @@ import Image from "@components/Image.tsx";
 import { NavLink } from "react-router-dom";
 import { FormEvent, useState } from "react";
 import AuthField from "@components/AuthField.tsx";
+import PosterWall from "@components/PosterWall.tsx";
 import LogoutButton from "@components/LogoutButton.tsx";
 import PasswordChecklist from "@components/PasswordChecklist.tsx";
-import PosterWall from "@components/PosterWall.tsx";
+import { useMovieContext } from "../contexts/FavouriteContext.tsx";
 import ProfilePictureDialog from "@components/ProfilePictureDialog.tsx";
 import { FaCamera, FaFilm, FaHeart, FaPen, FaStar } from "react-icons/fa";
-import { useMovieContext } from "../contexts/FavouriteContext.tsx";
 import { FieldErrors, ProfileValues, validateProfile } from "@libs/validators/authValidation.ts";
 import { buildUsername, getAverageRating, getTopGenres, USERNAME_PART_LENGTH } from "@libs/utils";
 
