@@ -1,9 +1,9 @@
-import { CSSProperties } from 'react';
-import { useAuth } from '@/contexts/AuthContext.tsx';
-import neoflixLogo from '../assets/brand/neoflix-logo.svg';
+import {CSSProperties} from 'react';
+import {useAuth} from '@/contexts/AuthContext.tsx';
 import LogoutButton from '@components/LogoutButton.tsx';
-import { FaArrowCircleDown, FaBell, FaSearch } from "react-icons/fa";
-import { NavLink, NavLinkRenderProps, useLocation } from "react-router-dom";
+import neoflixLogo from '../assets/brand/neoflix-logo.svg';
+import {FaArrowCircleDown, FaBell, FaSearch} from "react-icons/fa";
+import {NavLink, NavLinkRenderProps, useLocation} from "react-router-dom";
 
 interface HomeProps {
     userProfilePictureUrl: string;
