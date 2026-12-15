@@ -1,9 +1,9 @@
 import { CSSProperties } from 'react';
 import { useAuth } from '@/contexts/AuthContext.tsx';
 import neoflixLogo from '../assets/brand/neoflix-logo.svg';
-import { getAuthErrorMessage } from '@libs/utils/authErrors.ts';
-import { FaArrowCircleDown, FaBell, FaSearch, FaSignOutAlt } from "react-icons/fa";
-import { NavLink, NavLinkRenderProps, useLocation, useNavigate } from "react-router-dom";
+import LogoutButton from '@components/LogoutButton.tsx';
+import { FaArrowCircleDown, FaBell, FaSearch } from "react-icons/fa";
+import { NavLink, NavLinkRenderProps, useLocation } from "react-router-dom";
 
 interface HomeProps {
     userProfilePictureUrl: string;
@@ -11,18 +11,8 @@ interface HomeProps {
 
 const Header = ({ userProfilePictureUrl }: HomeProps) => {
 
-    const navigate = useNavigate();
     const { pathname } = useLocation();
-    const { status, logOut } = useAuth();
-
-    const handleLogOut = async () => {
-        try {
-            await logOut();
-            navigate("/login", { replace: true });
-        } catch (error: unknown) {
-            alert(getAuthErrorMessage(error));
-        }
-    };
+    const { status } = useAuth();
 
     const showSearchIcon = pathname === "/";
 
@@ -78,11 +68,7 @@ const Header = ({ userProfilePictureUrl }: HomeProps) => {
                     <FaArrowCircleDown className='hidden md:block text-red-600' size={15} />
                 </NavLink>
 
-                {status === "authenticated" && (
-                    <button type="button" aria-label="Log out" title="Log out" className="cursor-pointer" onClick={handleLogOut}>
-                        <FaSignOutAlt className="text-white hover:text-red-500 icon" size={20} />
-                    </button>
-                )}
+                {status === "authenticated" && <LogoutButton className="logout-button-compact" />}
             </div>
 
         </div>

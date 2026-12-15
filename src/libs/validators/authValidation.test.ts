@@ -10,9 +10,9 @@ const validSignUp: SignUpValues = {
     email: "neo@matrix.io",
     lastName: "Anderson",
     username: "the_one",
-    password: "followthewhiterabbit",
+    password: "Follow-the-white-rabbit1",
     firstName: "Thomas",
-    confirmPassword: "followthewhiterabbit",
+    confirmPassword: "Follow-the-white-rabbit1",
 };
 
 const validProfile: ProfileValues = {
@@ -102,14 +102,24 @@ describe("validateSignUp", () => {
     it("enforces the password length bounds", () => {
         const withPassword = (password: string) => validateSignUp({ ...validSignUp, password, confirmPassword: password });
 
-        expect(withPassword("a".repeat(7)).password).toBe("Use at least 8 characters");
-        expect(withPassword("a".repeat(8)).password).toBeUndefined();
-        expect(withPassword("a".repeat(256)).password).toBeUndefined();
-        expect(withPassword("a".repeat(257)).password).toBe("Use 256 characters or fewer");
+        expect(withPassword("Aa1!aaaaaaa").password).toBe("Your password needs at least 12 characters");
+        expect(withPassword("Aa1!aaaaaaaa").password).toBeUndefined();
+        expect(withPassword("Aa1!" + "a".repeat(252)).password).toBeUndefined();
+        expect(withPassword("Aa1!" + "a".repeat(253)).password).toBe("Use 256 characters or fewer");
+    });
+
+    it.each([
+        ["aa1!aaaaaaaa", "Your password needs an uppercase letter"],
+        ["AA1!AAAAAAAA", "Your password needs a lowercase letter"],
+        ["Aa!aaaaaaaaa", "Your password needs a number"],
+        ["Aa1aaaaaaaaa", "Your password needs a symbol"],
+        ["aaaa", "Your password needs at least 12 characters, an uppercase letter, a number and a symbol"],
+    ])("names every rule %j misses", (password, message) => {
+        expect(validateSignUp({ ...validSignUp, password, confirmPassword: password }).password).toBe(message);
     });
 
     it("rejects a confirmation that doesn't match the password", () => {
-        const errors = validateSignUp({ ...validSignUp, confirmPassword: "followthewhiterabbit!" });
+        const errors = validateSignUp({ ...validSignUp, confirmPassword: "Follow-the-white-rabbit2" });
 
         expect(errors.confirmPassword).toBe("Passwords don't match");
         expect(errors.password).toBeUndefined();
@@ -151,9 +161,9 @@ describe("validateProfile", () => {
         const withPassword = (password: string) => validateProfile({ ...validProfile, password });
 
         expect(withPassword("").password).toBeUndefined();
-        expect(withPassword("a".repeat(7)).password).toBe("Use at least 8 characters");
-        expect(withPassword("a".repeat(8)).password).toBeUndefined();
-        expect(withPassword("a".repeat(256)).password).toBeUndefined();
-        expect(withPassword("a".repeat(257)).password).toBe("Use 256 characters or fewer");
+        expect(withPassword("Aa1!aaa").password).toBe("Your password needs at least 12 characters");
+        expect(withPassword("Aa1!aaaaaaaa").password).toBeUndefined();
+        expect(withPassword("aaaaaaaaaaaa").password).toBe("Your password needs an uppercase letter, a number and a symbol");
+        expect(withPassword("Aa1!" + "a".repeat(253)).password).toBe("Use 256 characters or fewer");
     });
 });
