@@ -1,9 +1,9 @@
 import * as React from "react";
-import { createContext, useContext } from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { TAuthStatus, TAuthUser } from "@/data/AuthUser.ts";
+import {createContext, useContext} from "react";
 import * as AuthService from "@/services/AuthService.ts";
-import { LoginValues, SignUpValues } from "@libs/validators/authValidation.ts";
+import {TAuthStatus, TAuthUser} from "@/data/AuthUser.ts";
+import {useQuery, useQueryClient} from "@tanstack/react-query";
+import {LoginValues, SignUpValues} from "@libs/validators/authValidation.ts";
 
 interface AuthValues {
     user: TAuthUser | null;
