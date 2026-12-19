@@ -1,11 +1,11 @@
 import {FormEvent, useState} from "react";
-import {useAuth} from "@/contexts/AuthContext.tsx";
 import AuthField from "@components/AuthField.tsx";
 import AuthLayout from "@components/AuthLayout.tsx";
-import PasswordChecklist from "@components/PasswordChecklist.tsx";
+import {useAuth} from "@/contexts/AuthContext.tsx";
 import {NavLink, useNavigate} from "react-router-dom";
-import {AuthErrorField, getAuthErrorMessage, getAuthFieldError} from "@libs/utils/authErrors.ts";
+import PasswordChecklist from "@components/PasswordChecklist.tsx";
 import {FieldErrors, SignUpValues, validateSignUp} from "@libs/validators/authValidation.ts";
+import {AuthErrorField, getAuthErrorMessage, getAuthFieldError} from "@libs/utils/authErrors.ts";
 
 const INITIAL_VALUES: SignUpValues = {
     firstName: "",
