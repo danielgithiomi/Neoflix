@@ -1,6 +1,6 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import Movie from "../data/Movie.ts";
 import * as React from "react";
+import {createContext, useContext, useEffect, useState} from "react";
+import Movie from "../data/Movie.ts";
 
 interface FavouriteValues {
     favourites: Movie[] | null,
