@@ -5,6 +5,7 @@ import Image from "@components/Image.tsx";
 import {NavLink} from "react-router-dom";
 import {FormEvent, useState} from "react";
 import AuthField from "@components/AuthField.tsx";
+import LogoutButton from "@components/LogoutButton.tsx";
 import PasswordChecklist from "@components/PasswordChecklist.tsx";
 import PosterWall from "@components/PosterWall.tsx";
 import ProfilePictureDialog from "@components/ProfilePictureDialog.tsx";
@@ -221,6 +222,12 @@ const Profile = ({ user }: ProfileProps) => {
                             ) : (
                                 <p className="profile-empty">Favourite a few movies to see which genres you lean towards.</p>
                             )}
+                        </section>
+
+                        <section className="profile-card">
+                            <h2>Log out</h2>
+                            <p className="profile-card-subtitle">End your session on this device.</p>
+                            <LogoutButton className="mt-5" />
                         </section>
 
                     </div>
